@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Peekless Bella",
+  "short_name": "Peekless Bella",
+  "description": "A private little world, just for you.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf4",
+  "theme_color": "#561b32",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./peekless-bella-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
