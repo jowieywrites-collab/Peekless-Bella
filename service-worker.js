@@ -1,9 +1,11 @@
-const CACHE_NAME = "peekless-bella-shell-v2";
+const CACHE_NAME = "peekless-bella-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./peekless-bella-icon.svg"
+  "./peekless-bella-icon.svg",
+  "./peekless-bella-icon-192.png",
+  "./peekless-bella-icon-512.png"
 ];
 
 self.addEventListener("install", event => {
