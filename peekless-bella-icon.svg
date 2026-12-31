@@ -1,29 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#26000d"/><stop offset=".48" stop-color="#8e123f"/><stop offset="1" stop-color="#310014"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0e7"/><stop offset=".45" stop-color="#d98b83"/><stop offset="1" stop-color="#fff0e7"/></linearGradient>
- <linearGradient id="iris" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b5735"/><stop offset=".5" stop-color="#4c241b"/><stop offset="1" stop-color="#180d0c"/></linearGradient>
- 
- <clipPath id="eye"><path d="M104 205 Q256 78 408 205 Q256 333 104 205Z"/></clipPath>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset=".52" stop-color="#f2e7d8"/><stop offset="1" stop-color="#fff8ed"/></linearGradient>
+  <linearGradient id="wine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8d1738"/><stop offset=".5" stop-color="#4d0c22"/><stop offset="1" stop-color="#74132f"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
 </defs>
-<rect width="512" height="512" rx="92" fill="url(#bg)"/>
-<rect x="18" y="18" width="476" height="476" rx="78" fill="none" stroke="url(#gold)" stroke-width="7"/>
-<path d="M30 135 Q145 35 256 95 T482 130 M28 390 Q160 310 260 400 T484 375" fill="none" stroke="#f6a0b8" stroke-opacity=".16" stroke-width="16"/>
-<path d="M104 205 Q256 78 408 205 Q256 333 104 205Z" fill="#f6d8d4" stroke="url(#gold)" stroke-width="8"/>
-<g clip-path="url(#eye)">
- <rect x="95" y="90" width="322" height="240" fill="#f3d8d1"/>
- <ellipse cx="256" cy="205" rx="70" ry="78" fill="url(#iris)"/>
- <circle cx="256" cy="205" r="38" fill="#10090a"/>
- <circle cx="276" cy="178" r="15" fill="#fff" opacity=".95"/>
- <circle cx="234" cy="229" r="7" fill="#fff" opacity=".55"/>
- <path d="M105 205 Q256 77 407 205" fill="none" stroke="#211016" stroke-width="20" stroke-linecap="round"/>
- <path d="M126 174 Q105 143 91 137 M154 153 Q139 119 132 107 M184 134 Q176 103 176 89 M216 119 Q214 88 221 75 M248 112 Q254 81 266 69 M282 114 Q295 84 312 75 M315 127 Q339 96 357 91 M347 146 Q378 120 397 120 M378 169 Q410 151 426 155" fill="none" stroke="#160b10" stroke-width="8" stroke-linecap="round"/>
- <path d="M117 220 Q256 340 395 220" fill="none" stroke="#6d3037" stroke-width="8" opacity=".7"/>
+<rect width="512" height="512" rx="54" fill="url(#paper)"/>
+<path d="M0 112H512 M0 170H512 M0 228H512 M0 286H512 M0 344H512 M0 402H512" stroke="#b7a99a" stroke-width="1.5" opacity=".45"/>
+<path d="M55 0Q90 95 35 170T60 340Q100 430 65 512 M420 0Q390 95 455 180T430 350Q400 430 450 512" fill="none" stroke="#d9cbbb" stroke-width="22" opacity=".12" filter="url(#soft)"/>
+<rect x="15" y="15" width="482" height="482" rx="48" fill="none" stroke="#5a1428" stroke-width="5" stroke-dasharray="14 11" stroke-linecap="round"/>
+<!-- dramatic black lashes -->
+<path d="M82 222C155 160 267 166 344 185C382 194 414 176 444 137" fill="none" stroke="#100d0e" stroke-width="11" stroke-linecap="round"/>
+<g fill="none" stroke="#100d0e" stroke-linecap="round">
+ <path d="M104 208Q76 174 64 153" stroke-width="5"/>
+ <path d="M130 194Q108 150 105 127" stroke-width="5"/>
+ <path d="M159 184Q143 139 146 113" stroke-width="5"/>
+ <path d="M190 178Q181 132 190 105" stroke-width="5"/>
+ <path d="M222 175Q220 130 234 103" stroke-width="5"/>
+ <path d="M254 175Q260 131 280 108" stroke-width="5"/>
+ <path d="M286 179Q301 140 326 122" stroke-width="5"/>
+ <path d="M318 185Q344 153 371 145" stroke-width="5"/>
+ <path d="M350 187Q382 168 409 169" stroke-width="5"/>
+ <path d="M379 183Q414 172 438 183" stroke-width="4"/>
 </g>
-<path d="M105 205 Q256 78 408 205" fill="none" stroke="#210d15" stroke-width="13" stroke-linecap="round"/>
-<path d="M136 143 Q256 84 376 143" fill="none" stroke="#241017" stroke-width="16" stroke-linecap="round"/>
-<path d="M149 300 H363" stroke="url(#gold)" stroke-width="3" opacity=".7"/>
-<text x="256" y="426" text-anchor="middle" font-family="Georgia,serif" font-size="106" letter-spacing="-7" fill="url(#gold)">PB</text>
-<circle cx="75" cy="76" r="3" fill="#fff0e7"/><path d="M75 65v22 M64 76h22" stroke="#fff0e7" stroke-width="2"/>
-<circle cx="438" cy="438" r="3" fill="#fff0e7"/><path d="M438 428v20 M428 438h20" stroke="#fff0e7" stroke-width="2"/>
+<!-- PB monogram and flourishes -->
+<g fill="none" stroke="url(#wine)" stroke-width="4" stroke-linecap="round">
+ <path d="M118 356C145 307 190 303 222 326C248 345 249 381 222 397C194 414 151 394 145 369"/>
+ <path d="M255 354C290 315 344 311 377 336C405 358 396 391 370 403"/>
+ <path d="M116 432C190 456 260 419 315 373C354 340 391 332 420 347"/>
+</g>
+<text x="205" y="411" text-anchor="middle" font-family="Georgia,serif" font-size="125" font-weight="bold" fill="url(#wine)">P</text>
+<text x="318" y="432" text-anchor="middle" font-family="Georgia,serif" font-size="123" font-weight="bold" fill="url(#wine)">B</text>
 </svg>
