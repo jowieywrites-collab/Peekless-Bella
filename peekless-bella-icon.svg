@@ -3,7 +3,7 @@
  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#26000d"/><stop offset=".48" stop-color="#8e123f"/><stop offset="1" stop-color="#310014"/></linearGradient>
  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0e7"/><stop offset=".45" stop-color="#d98b83"/><stop offset="1" stop-color="#fff0e7"/></linearGradient>
  <linearGradient id="iris" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b5735"/><stop offset=".5" stop-color="#4c241b"/><stop offset="1" stop-color="#180d0c"/></linearGradient>
- <radialGradient id="shine"><stop stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ 
  <clipPath id="eye"><path d="M104 205 Q256 78 408 205 Q256 333 104 205Z"/></clipPath>
 </defs>
 <rect width="512" height="512" rx="92" fill="url(#bg)"/>
