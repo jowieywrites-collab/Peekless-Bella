@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#561b32">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./peekless-bella-icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Peekless Bella</title>
+<style>
+:root{
+  --wine:#561b32;--deep:#351321;--gold:#c5a36a;
+  --cream:#fffaf4;--paper:#f8f0e9;--pink:#ead5d8;
+  --ink:#382b30;--muted:#8b777d;--white:#fff;
+  --danger:#a33d4c;--line:#eadfe0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);
+font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{background:var(--wine);color:white;padding:23px 20px 19px;
+text-align:center;border-bottom:3px solid var(--gold)}
+.brand{font-size:27px;letter-spacing:1px;margin:0}
+.tagline{font-family:Arial,sans-serif;font-size:10px;
+letter-spacing:2px;text-transform:uppercase;color:#e7d4d5;margin-top:7px}
+main{max-width:720px;margin:auto;padding:20px 16px 100px}
+h2{font-size:25px;color:var(--wine);font-weight:normal;margin:8px 0 6px}
+h3{font-size:18px;color:var(--wine);font-weight:normal}
+p{line-height:1.5}
+.small{font:12px Arial,sans-serif;color:var(--muted);line-height:1.5}
+.card{background:white;border:1px solid var(--line);border-radius:15px;
+padding:17px;margin:14px 0;box-shadow:0 3px 12px #4b263008}
+.hero{background:linear-gradient(135deg,#561b32,#784056);
+color:white;border-radius:17px;padding:22px;margin:15px 0}
+.hero h2{color:white;margin-top:0}
+.hero p{color:#f3e5e6}
+button.primary{background:var(--wine);color:white;border:0;
+padding:12px 17px;border-radius:9px}
+button.secondary{background:var(--paper);color:var(--wine);
+border:1px solid var(--pink);padding:10px 14px;border-radius:9px}
+button.danger{background:#fff0f0;color:var(--danger);
+border:1px solid #edcaca;padding:9px 12px;border-radius:8px}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dfd0d3;
+border-radius:9px;background:#fffaf8;color:var(--ink);margin:6px 0 13px}
+textarea{min-height:120px;resize:vertical}
+label{font:12px Arial,sans-serif;color:var(--muted);display:block;margin-top:12px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;
+border-top:1px solid var(--line);display:flex;justify-content:space-around;
+padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font:10px Arial,sans-serif;
+padding:5px 2px;min-width:0}
+nav button span{display:block;font-size:19px;margin-bottom:3px}
+nav button.active{color:var(--wine);font-weight:bold}
+.entry{border-bottom:1px solid var(--line);padding:13px 0}
+.entry:last-child{border:0}
+.entry h3{margin:0 0 5px}
+.entry-actions{display:flex;gap:7px;margin-top:10px}
+.entry-actions button{font:11px Arial,sans-serif}
+.pill{display:inline-block;background:var(--paper);color:var(--wine);
+border-radius:20px;padding:5px 9px;font:11px Arial,sans-serif;margin:3px}
+.stat{background:var(--paper);padding:14px;border-radius:12px;text-align:center}
+.stat strong{display:block;color:var(--wine);font-size:23px;margin-bottom:5px}
+#lockScreen{max-width:420px;margin:12vh auto;padding:20px}
+#lockScreen .card{text-align:center;padding:25px}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);
+background:var(--deep);color:white;padding:11px 17px;border-radius:9px;
+font:13px Arial,sans-serif;z-index:10;display:none;max-width:90%;text-align:center}
+#calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.day{padding:9px 2px;border-radius:8px;font:12px Arial,sans-serif;background:#faf6f3}
+.day.period{background:#ead0d7;color:#69243b}
+.day.predicted{border:1px dashed var(--gold)}
+.day.today{outline:2px solid var(--wine)}
+.dayname{font-weight:bold;color:var(--muted);font-size:10px;padding:5px 0}
+@media(min-width:600px){main{padding-top:28px}.card{padding:20px}}
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="card">
+    <h1 class="brand" style="color:var(--wine)">Peekless Bella</h1>
+    <p class="small">A private little world, just for you.</p>
+    <div id="setupArea" class="hidden">
+      <h2>Create your space</h2>
+      <p class="small">Choose a name and password to protect your entries.</p>
+      <label>Your first name</label>
+      <input id="newName" type="text" autocomplete="given-name" maxlength="40" placeholder="What should we call you?">
+      <label>Create password</label>
+      <input id="newPassword" type="password" autocomplete="new-password">
+      <label>Confirm password</label>
+      <input id="confirmPassword" type="password" autocomplete="new-password">
+      <button class="primary" id="createButton" style="width:100%">Create my space</button>
+    </div>
+    <div id="unlockArea" class="hidden">
+      <h2>Welcome back</h2>
+      <p class="small">Enter your password to open your space.</p>
+      <input id="loginPassword" type="password" placeholder="Your password"
+      autocomplete="current-password">
+      <button class="primary" id="unlockButton" style="width:100%">Unlock Peekless Bella</button>
+    </div>
+    <p id="lockMessage" class="small" role="status"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <h1 class="brand">Peekless Bella</h1>
+  <div class="tagline">Your body. Your thoughts. Your space.</div>
+</header>
+<main>
+<section id="homePage" class="page">
+  <div class="hero">
+    <p class="small" style="color:#ead9dc">YOUR LITTLE CORNER</p>
+    <h2 id="greeting">Welcome back, Bella.</h2>
+    <p>A gentle space to understand your cycle, collect your thoughts and keep what matters private.</p>
+  </div>
+  <div class="card">
+    <h3>Your cycle at a glance</h3>
+    <div class="row">
+      <div class="stat"><strong id="homeCycleDay">—</strong><span class="small">Cycle day</span></div>
+      <div class="stat"><strong id="homeNextPeriod">—</strong><span class="small">Next period estimate</span></div>
+    </div>
+    <p class="small" id="homeCycleNote">Add your period dates to see your cycle overview.</p>
+    <button class="secondary" onclick="showPage('cyclePage')">View my cycle</button>
+  </div>
+  <div class="card">
+    <h3>A thought for today</h3>
+    <p id="dailyPrompt">You don't have to have everything figured out today.</p>
+    <button class="secondary" onclick="newPrompt()">Another thought</button>
+  </div>
+  <div class="card">
+    <h3>Your private space</h3>
+    <p class="small">Write something down, even if it doesn't make sense yet.</p>
+    <button class="primary" onclick="showPage('spillPage')">Open The Spill</button>
+  </div>
+</section>
+
+<section id="cyclePage" class="page hidden">
+  <h2>My Cycle</h2>
+  <p class="small">Keep track of your period dates and notice your patterns over time.</p>
+  <div class="card">
+    <h3>Record a period</h3>
+    <label>First day of your period</label>
+    <input type="date" id="periodDate">
+    <label>Period length (days)</label>
+    <input type="number" id="periodLength" min="1" max="15" value="5">
+    <button class="primary" onclick="addPeriod()">Save period</button>
+  </div>
+  <div class="card">
+    <h3>Your cycle summary</h3>
+    <div class="row">
+      <div class="stat"><strong id="cycleAverage">—</strong><span class="small">Average cycle</span></div>
+      <div class="stat"><strong id="periodAverage">—</strong><span class="small">Average period</span></div>
+    </div>
+    <p class="small" id="cycleEstimate">Your estimates will appear here after you add dates.</p>
+  </div>
+  <div class="card">
+    <h3>Period history</h3>
+    <div id="periodList"><p class="small">No period dates recorded yet.</p></div>
+  </div>
+  <div class="card">
+    <h3>Cycle calendar</h3>
+    <label>Choose month</label>
+    <input type="month" id="calendarMonth">
+    <div id="calendar"></div>
+    <p class="small">Pink marks recorded period days. Dashed outlines show estimated period days.</p>
+  </div>
+  <p class="small">Cycle predictions are estimates, not medical advice or reliable contraception.</p>
+</section>
+
+<section id="journalPage" class="page hidden">
+  <h2>My Journal</h2>
+  <p class="small">A place for everyday thoughts, memories and reflections.</p>
+  <div class="card">
+    <h3 id="journalFormTitle">New journal entry</h3>
+    <input id="journalTitle" placeholder="Give this entry a title">
+    <label>Category</label>
+    <select id="journalCategory">
+      <option>Personal</option><option>Gratitude</option><option>Relationships</option>
+      <option>Goals</option><option>Reflection</option><option>Other</option>
+    </select>
+    <label>Your entry</label>
+    <textarea id="journalBody" placeholder="Write whatever is on your mind..."></textarea>
+    <div class="row">
+      <button class="primary" id="journalSaveButton" onclick="saveJournal()">Save entry</button>
+      <button class="secondary" onclick="clearJournalForm()">Clear</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Your entries</h3>
+    <input id="journalSearch" placeholder="Search your entries..." oninput="renderJournal()">
+    <div id="journalList"></div>
+  </div>
+</section>
+
+<section id="spillPage" class="page hidden">
+  <h2>The Spill</h2>
+  <p class="small">No judgement. No editing yourself. Just let it out.</p>
+  <div class="card">
+    <h3 id="spillFormTitle">What's on your mind?</h3>
+    <input id="spillTitle" placeholder="Optional title">
+    <textarea id="spillBody" placeholder="Say the things you haven't said out loud..."></textarea>
+    <div class="row">
+      <button class="primary" id="spillSaveButton" onclick="saveSpill()">Save privately</button>
+      <button class="secondary" onclick="clearSpillForm()">Clear</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Your spills</h3>
+    <div id="spillList"></div>
+  </div>
+</section>
+
+<section id="patternsPage" class="page hidden">
+  <h2>My Patterns</h2>
+  <p class="small">Look back at your cycle history and learn what is typical for you.</p>
+  <div class="card">
+    <h3>Your cycle overview</h3>
+    <div id="patternSummary" class="small">Add at least two period start dates to begin seeing your cycle patterns.</div>
+  </div>
+  <div class="card">
+    <h3>Things to remember</h3>
+    <p class="small">Cycles can naturally vary. Stress, illness, travel and other factors may affect your period. An estimate is not a promise of when bleeding will begin.</p>
+  </div>
+</section>
+
+<section id="settingsPage" class="page hidden">
+  <h2>Settings</h2>
+  <div class="card">
+    <h3>Personalise your space</h3>
+    <label for="displayName">Your first name</label>
+    <input id="displayName" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name">
+    <button class="primary" onclick="saveDisplayName()">Save name</button>
+  </div>
+  <div class="card">
+    <h3>Your data</h3>
+    <p class="small">Your entries are encrypted on this device. Create an encrypted backup before changing browsers or devices.</p>
+    <button class="primary" onclick="exportBackup()">Export encrypted backup</button>
+    <label>Restore a backup</label>
+    <input type="file" id="backupFile" accept=".json,application/json">
+    <button class="secondary" onclick="restoreBackup()">Restore backup</button>
+  </div>
+  <div class="card">
+    <h3>Privacy</h3>
+    <p class="small">Lock Peekless Bella when you're finished. Your password is not stored in readable form.</p>
+    <button class="secondary" onclick="lockApp()">Lock my space</button>
+  </div>
+  <div class="card">
+    <h3>About Peekless Bella</h3>
+    <p class="small">A personal cycle journal and private diary. Your records stay in this browser's local storage unless you export a backup.</p>
+    <p class="small">There is no automatic cloud sync. If you clear browser data, uninstall the browser or lose your device without a backup, your records may be lost.</p>
+  </div>
+</section>
+</main>
+<nav>
+  <button class="active" data-page="homePage" onclick="showPage('homePage')"><span>⌂</span>Home</button>
+  <button data-page="cyclePage" onclick="showPage('cyclePage')"><span>◷</span>Cycle</button>
+  <button data-page="journalPage" onclick="showPage('journalPage')"><span>▤</span>Journal</button>
+  <button data-page="spillPage" onclick="showPage('spillPage')"><span>♡</span>Spill</button>
+  <button data-page="patternsPage" onclick="showPage('patternsPage')"><span>✧</span>Patterns</button>
+  <button data-page="settingsPage" onclick="showPage('settingsPage')"><span>⚙</span>Settings</button>
+</nav>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+const STORE='peekless_bella_secure_v1';
+const ITERATIONS=310000;
+let cryptoKey=null;
+let data={name:'',periods:[],journal:[],spills:[]};
+let editingJournal=null,editingSpill=null;
+let toastTimer=null;
+
+const $=id=>document.getElementById(id);
+const dateToday=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+function toast(message){
+  const t=$('toast');t.textContent=message;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2600);
+}
+function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function formatDate(value){
+  if(!value)return '';
+  return new Date(value+'T12:00:00').toLocaleDateString(undefined,
+    {day:'numeric',month:'short',year:'numeric'});
+}
+function dayDifference(a,b){
+  return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+}
+function validDate(s){
+  return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(new Date(s+'T12:00:00').getTime());
+}
+function getRecord(){
+  try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch{return null}
+}
+async function deriveKey(password,salt){
+  const material=await crypto.subtle.importKey('raw',
+    new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({
+    name:'PBKDF2',salt,iterations:ITERATIONS,hash:'SHA-256'
+  },material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptData(){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const plain=new TextEncoder().encode(JSON.stringify(data));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},cryptoKey,plain);
+  const record=getRecord();
+  if(!record||!record.salt)throw new Error('Encryption information is missing. Please restore a backup or set up again.');
+  // Keep the original salt on every save. This is essential for unlocking later.
+  localStorage.setItem(STORE,JSON.stringify({
+    version:1,
+    salt:record.salt,
+    iv:Array.from(iv),
+    ciphertext:Array.from(new Uint8Array(cipher))
+  }));
+}
+async function decryptRecord(record,password){
+  const salt=new Uint8Array(record.salt);
+  const key=await deriveKey(password,salt);
+  const plain=await crypto.subtle.decrypt({
+    name:'AES-GCM',iv:new Uint8Array(record.iv)
+  },key,new Uint8Array(record.ciphertext));
+  return {key,contents:JSON.parse(new TextDecoder().decode(plain))};
+}
+function showSetup(){
+  $('setupArea').classList.remove('hidden');
+  $('unlockArea').classList.add('hidden');
+}
+function showUnlock(){
+  $('unlockArea').classList.remove('hidden');
+  $('setupArea').classList.add('hidden');
+}
+async function createSpace(){
+  const name=$('newName').value.trim();
+  const p=$('newPassword').value;
+  const c=$('confirmPassword').value;
+  if(!name){$('lockMessage').textContent='Please enter your first name.';return}
+  if(p.length<8){$('lockMessage').textContent='Please use at least 8 characters.';return}
+  if(p!==c){$('lockMessage').textContent='Your passwords do not match.';return}
+  if(!crypto.subtle){$('lockMessage').textContent='Secure encryption requires a secure browser connection (HTTPS).';return}
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    cryptoKey=await deriveKey(p,salt);
+    data={name,periods:[],journal:[],spills:[]};
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},
+      cryptoKey,new TextEncoder().encode(JSON.stringify(data)));
+    localStorage.setItem(STORE,JSON.stringify({
+      version:1,salt:Array.from(salt),iv:Array.from(iv),
+      ciphertext:Array.from(new Uint8Array(cipher))
+    }));
+    $('newPassword').value='';$('confirmPassword').value='';
+    enterApp();
+  }catch(e){$('lockMessage').textContent='Could not create your space: '+e.message}
+}
+async function unlockSpace(){
+  const password=$('loginPassword').value;
+  const record=getRecord();
+  if(!record){showSetup();return}
+  try{
+    const result=await decryptRecord(record,password);
+    cryptoKey=result.key;
+    data={
+      name:typeof result.contents.name==='string'?result.contents.name:'Bella',
+      periods:Array.isArray(result.contents.periods)?result.contents.periods:[],
+      journal:Array.isArray(result.contents.journal)?result.contents.journal:[],
+      spills:Array.isArray(result.contents.spills)?result.contents.spills:[]
+    };
+    $('loginPassword').value='';
+    enterApp();
+  }catch(e){
+    $('lockMessage').textContent='That password did not unlock your space. Please try again.';
+  }
+}
+function enterApp(){
+  $('greeting').textContent='Welcome back, '+(data.name||'there')+'.';
+  if($('displayName'))$('displayName').value=data.name||'';
+  $('lockScreen').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  showPage('homePage');refreshAll();
+}
+function lockApp(){
+  cryptoKey=null;data={name:'',periods:[],journal:[],spills:[]};
+  $('app').classList.add('hidden');$('lockScreen').classList.remove('hidden');
+  $('lockMessage').textContent='Your space is locked.';
+  $('loginPassword').value='';showUnlock();
+}
+async function save(){
+  if(!cryptoKey)throw new Error('Your space is locked.');
+  await encryptData();
+}
+async function saveDisplayName(){
+  const name=$('displayName').value.trim();
+  if(!name){toast('Please enter your first name.');return}
+  data.name=name;
+  try{await save();$('greeting').textContent='Welcome back, '+name+'.';toast('Your name has been updated.');}
+  catch(e){toast(e.message)}
+}
+$('createButton').addEventListener('click',createSpace);
+$('unlockButton').addEventListener('click',unlockSpace);
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')unlockSpace()});
+
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  $(page).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>
+    b.classList.toggle('active',b.dataset.page===page));
+  if(page==='cyclePage')renderCycle();
+  if(page==='journalPage')renderJournal();
+  if(page==='spillPage')renderSpill();
+  if(page==='patternsPage')renderPatterns();
+}
+function refreshAll(){
+  renderHome();renderCycle();renderJournal();renderSpill();renderPatterns();
+}
+function newPrompt(){
+  const prompts=[
+    'What is something you wish people understood about you?',
+    'What made you smile recently?',
+    'What are you holding on to that you might need to release?',
+    'What do you need more of in your life right now?',
+    'What is one thing you are proud of yourself for?',
+    'If you could tell your younger self one thing, what would it be?',
+    'What does peace look like for you today?'
+  ];
+  $('dailyPrompt').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+}
+function sortedPeriods(){
+  return [...data.periods].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function cycleStats(){
+  const periods=sortedPeriods();
+  const lengths=[];
+  for(let i=1;i<periods.length;i++){
+    const n=dayDifference(periods[i-1].date,periods[i].date);
+    if(n>=15&&n<=60)lengths.push(n);
+  }
+  const avg=lengths.length?Math.round(lengths.reduce((a,b)=>a+b,0)/lengths.length):null;
+  const durations=periods.map(p=>Number(p.length)).filter(n=>n>=1&&n<=15);
+  const periodAvg=durations.length?Math.round(durations.reduce((a,b)=>a+b,0)/durations.length):null;
+  const last=periods.at(-1)||null;
+  return {periods,avg,periodAvg,last};
+}
+function nextEstimate(){
+  const s=cycleStats();
+  if(!s.last||!s.avg)return null;
+  const d=new Date(s.last.date+'T12:00:00');
+  d.setDate(d.getDate()+s.avg);
+  return d.toISOString().slice(0,10);
+}
+function renderHome(){
+  const s=cycleStats(),next=nextEstimate();
+  if(s.last){
+    const day=dayDifference(s.last.date,dateToday())+1;
+    $('homeCycleDay').textContent=day>0?day:'—';
+    $('homeNextPeriod').textContent=next?formatDate(next):'—';
+    $('homeCycleNote').textContent=next?
+      'Your next period date is an estimate based on your recorded cycle history.':
+      'Add another period start date to calculate an average cycle.';
+  }else{
+    $('homeCycleDay').textContent='—';$('homeNextPeriod').textContent='—';
+    $('homeCycleNote').textContent='Add your period dates to see your cycle overview.';
+  }
+}
+async function addPeriod(){
+  const date=$('periodDate').value,length=Number($('periodLength').value);
+  if(!validDate(date)){toast('Please choose a valid date.');return}
+  if(!Number.isInteger(length)||length<1||length>15){toast('Enter a period length between 1 and 15 days.');return}
+  if(data.periods.some(p=>p.date===date)){toast('That start date is already recorded.');return}
+  data.periods.push({id:uid(),date,length});
+  try{await save();$('periodDate').value='';renderCycle();renderHome();renderPatterns();toast('Period saved.')}
+  catch(e){toast(e.message)}
+}
+async function deletePeriod(id){
+  if(!confirm('Delete this period record?'))return;
+  data.periods=data.periods.filter(p=>p.id!==id);
+  try{await save();refreshAll();toast('Period record deleted.')}catch(e){toast(e.message)}
+}
+function renderCycle(){
+  const s=cycleStats();
+  $('cycleAverage').textContent=s.avg?s.avg+' days':'—';
+  $('periodAverage').textContent=s.periodAvg?s.periodAvg+' days':'—';
+  $('cycleEstimate').textContent=nextEstimate()?
+    'Estimated next period: '+formatDate(nextEstimate()):
+    'Add at least two period start dates to estimate your next period.';
+  $('periodList').innerHTML=s.periods.length?s.periods.slice().reverse().map(p=>
+    `<div class="entry"><strong>${formatDate(p.date)}</strong>
+    <span class="pill">${p.length} days</span>
+    <div class="entry-actions"><button class="danger" onclick="deletePeriod('${p.id}')">Delete</button></div></div>`
+  ).join(''):'<p class="small">No period dates recorded yet.</p>';
+  renderCalendar();
+}
+function renderCalendar(){
+  const month=$('calendarMonth');
+  if(!month.value)month.value=dateToday().slice(0,7);
+  const [year,mo]=month.value.split('-').map(Number);
+  const first=new Date(year,mo-1,1),total=new Date(year,mo,0).getDate();
+  let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>
+    `<div class="dayname">${x}</div>`).join('');
+  for(let i=0;i<first.getDay();i++)html+='<div></div>';
+  const s=cycleStats(),pred=nextEstimate();
+  for(let d=1;d<=total;d++){
+    const date=`${year}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const actual=data.periods.some(p=>dayDifference(p.date,date)>=0&&dayDifference(p.date,date)<p.length);
+    let predicted=false;
+    if(pred){
+      const diff=dayDifference(pred,date);
+      predicted=diff>=0&&diff<=(s.periodAvg||5)-1;
+    }
+    const today=date===dateToday();
+    html+=`<div class="day ${actual?'period':''} ${predicted&&!actual?'predicted':''} ${today?'today':''}">${d}</div>`;
+  }
+  $('calendar').innerHTML=html;
+}
+$('calendarMonth').addEventListener('change',renderCalendar);
+
+function clearJournalForm(){
+  editingJournal=null;$('journalTitle').value='';$('journalBody').value='';
+  $('journalCategory').value='Personal';$('journalFormTitle').textContent='New journal entry';
+  $('journalSaveButton').textContent='Save entry';
+}
+async function saveJournal(){
+  const title=$('journalTitle').value.trim(),body=$('journalBody').value.trim();
+  if(!body){toast('Write something before saving.');return}
+  const now=new Date().toISOString();
+  if(editingJournal){
+    const item=data.journal.find(x=>x.id===editingJournal);
+    if(!item)return;
+    Object.assign(item,{title,body,category:$('journalCategory').value,updated:now});
+  }else{
+    data.journal.push({id:uid(),title,body,category:$('journalCategory').value,created:now});
+  }
+  try{await save();clearJournalForm();renderJournal();toast('Journal entry saved.')}
+  catch(e){toast(e.message)}
+}
+function editJournal(id){
+  const item=data.journal.find(x=>x.id===id);if(!item)return;
+  editingJournal=id;$('journalTitle').value=item.title;
+  $('journalBody').value=item.body;$('journalCategory').value=item.category||'Personal';
+  $('journalFormTitle').textContent='Edit journal entry';
+  $('journalSaveButton').textContent='Update entry';
+  $('journalPage').scrollIntoView({behavior:'smooth'});
+}
+async function deleteJournal(id){
+  if(!confirm('Delete this journal entry permanently?'))return;
+  data.journal=data.journal.filter(x=>x.id!==id);
+  try{await save();renderJournal();toast('Entry deleted.')}
+  catch(e){toast(e.message)}
+}
+function renderJournal(){
+  const q=$('journalSearch').value.toLowerCase();
+  const list=[...data.journal].sort((a,b)=>b.created.localeCompare(a.created))
+    .filter(x=>(x.title+' '+x.body+' '+x.category).toLowerCase().includes(q));
+  $('journalList').innerHTML=list.length?list.map(x=>
+    `<div class="entry"><h3>${escapeHTML(x.title||'Untitled entry')}</h3>
+    <span class="pill">${escapeHTML(x.category||'Personal')}</span>
+    <p class="small">${formatDate(x.created.slice(0,10))}</p>
+    <p>${escapeHTML(x.body).replace(/\n/g,'<br>')}</p>
+    <div class="entry-actions">
+    <button class="secondary" onclick="editJournal('${x.id}')">Edit</button>
+    <button class="danger" onclick="deleteJournal('${x.id}')">Delete</button>
+    </div></div>`).join(''):'<p class="small">No matching journal entries yet.</p>';
+}
+function clearSpillForm(){
+  editingSpill=null;$('spillTitle').value='';$('spillBody').value='';
+  $('spillFormTitle').textContent="What's on your mind?";
+  $('spillSaveButton').textContent='Save privately';
+}
+async function saveSpill(){
+  const title=$('spillTitle').value.trim(),body=$('spillBody').value.trim();
+  if(!body){toast('Write something before saving.');return}
+  const now=new Date().toISOString();
+  if(editingSpill){
+    const item=data.spills.find(x=>x.id===editingSpill);
+    if(!item)return;
+    Object.assign(item,{title,body,updated:now});
+  }else data.spills.push({id:uid(),title,body,created:now});
+  try{await save();clearSpillForm();renderSpill();toast('Your spill has been saved.')}
+  catch(e){toast(e.message)}
+}
+function editSpill(id){
+  const item=data.spills.find(x=>x.id===id);if(!item)return;
+  editingSpill=id;$('spillTitle').value=item.title;$('spillBody').value=item.body;
+  $('spillFormTitle').textContent='Edit your spill';
+  $('spillSaveButton').textContent='Update spill';
+  $('spillPage').scrollIntoView({behavior:'smooth'});
+}
+async function deleteSpill(id){
+  if(!confirm('Delete this spill permanently?'))return;
+  data.spills=data.spills.filter(x=>x.id!==id);
+  try{await save();renderSpill();toast('Spill deleted.')}catch(e){toast(e.message)}
+}
+function renderSpill(){
+  const list=[...data.spills].sort((a,b)=>b.created.localeCompare(a.created));
+  $('spillList').innerHTML=list.length?list.map(x=>
+    `<div class="entry"><h3>${escapeHTML(x.title||'A private thought')}</h3>
+    <p class="small">${formatDate(x.created.slice(0,10))}</p>
+    <p>${escapeHTML(x.body).replace(/\n/g,'<br>')}</p>
+    <div class="entry-actions">
+    <button class="secondary" onclick="editSpill('${x.id}')">Edit</button>
+    <button class="danger" onclick="deleteSpill('${x.id}')">Delete</button>
+    </div></div>`).join(''):"<p class=\"small\">Your space is quiet for now. You can write whenever you're ready.</p>";
+}
+function renderPatterns(){
+  const s=cycleStats();
+  if(s.periods.length<2){
+    $('patternSummary').textContent='Add at least two period start dates to begin seeing your cycle patterns.';
+    return;
+  }
+  const intervals=[];
+  for(let i=1;i<s.periods.length;i++){
+    intervals.push(dayDifference(s.periods[i-1].date,s.periods[i].date));
+  }
+  $('patternSummary').innerHTML=
+    `<p>You have recorded <strong>${s.periods.length}</strong> period starts.</p>
+    <p>Your average cycle length is <strong>${s.avg||'Not enough data'}${s.avg?' days':''}</strong>.</p>
+    <p>Your average period length is <strong>${s.periodAvg||'Not enough data'}${s.periodAvg?' days':''}</strong>.</p>
+    <p class="small">Recorded cycle intervals: ${intervals.join(', ')} days.</p>`;
+}
+async function exportBackup(){
+  try{
+    const record=getRecord();
+    if(!record)throw new Error('No saved data was found.');
+    const backup={app:'Peekless Bella',format:1,exportedAt:new Date().toISOString(),record};
+    const blob=new Blob([JSON.stringify(backup)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='peekless-bella-encrypted-backup.json';
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    toast('Encrypted backup exported.');
+  }catch(e){toast(e.message)}
+}
+async function restoreBackup(){
+  const file=$('backupFile').files[0];
+  if(!file){toast('Choose a backup file first.');return}
+  try{
+    const backup=JSON.parse(await file.text());
+    const r=backup.record;
+    if(backup.app!=='Peekless Bella'||!r||!r.salt||!r.iv||!r.ciphertext)
+      throw new Error('This does not look like a valid Peekless Bella backup.');
+    const password=prompt('Enter the password used for this backup:');
+    if(password===null)return;
+    const result=await decryptRecord(r,password);
+    if(!confirm('This will replace the data currently stored in this browser. Continue?'))return;
+    localStorage.setItem(STORE,JSON.stringify(r));
+    cryptoKey=result.key;
+    data={
+      periods:Array.isArray(result.contents.periods)?result.contents.periods:[],
+      journal:Array.isArray(result.contents.journal)?result.contents.journal:[],
+      spills:Array.isArray(result.contents.spills)?result.contents.spills:[]
+    };
+    $('backupFile').value='';refreshAll();toast('Backup restored successfully.');
+  }catch(e){toast('Could not restore backup: '+e.message)}
+}
+$('calendarMonth').value=dateToday().slice(0,7);
+
+if(!window.crypto||!window.crypto.subtle){
+  $('lockMessage').textContent='This browser does not support the secure encryption required by Peekless Bella. Open it using a secure HTTPS address.';
+}
+if(getRecord())showUnlock();else showSetup();
+</script>
+</body>
+</html>
