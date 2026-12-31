@@ -3,11 +3,11 @@ android {
     namespace = "com.peeklessbella.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.peeklessbella.app"
+        applicationId = "com.peeklessbella.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 1
+        versionName = "1.0"
     }
 }
 
