@@ -1,0 +1,28 @@
+name: Generate app icons
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "peekless-bella-icon.svg"
+      - ".github/workflows/generate-icons.yml"
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+      - name: Generate PNG icons
+        run: |
+          rsvg-convert -w 192 -h 192 peekless-bella-icon.svg -o peekless-bella-icon-192.png
+          rsvg-convert -w 512 -h 512 peekless-bella-icon.svg -o peekless-bella-icon-512.png
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add peekless-bella-icon-192.png peekless-bella-icon-512.png
+          git diff --cached --quiet || (git commit -m "Generate PNG app icons for installation" && git push)
