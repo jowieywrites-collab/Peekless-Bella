@@ -235,6 +235,12 @@ font:13px Arial,sans-serif;z-index:10;display:none;max-width:90%;text-align:cent
 <section id="settingsPage" class="page hidden">
   <h2>Settings</h2>
   <div class="card">
+    <h3>Personalise your space</h3>
+    <label for="displayName">Your first name</label>
+    <input id="displayName" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name">
+    <button class="primary" onclick="saveDisplayName()">Save name</button>
+  </div>
+  <div class="card">
     <h3>Your data</h3>
     <p class="small">Your entries are encrypted on this device. Create an encrypted backup before changing browsers or devices.</p>
     <button class="primary" onclick="exportBackup()">Export encrypted backup</button>
@@ -382,7 +388,8 @@ async function unlockSpace(){
   }
 }
 function enterApp(){
-  $('greeting').textContent='Welcome back, '+(data.name||'Bella')+'.';
+  $('greeting').textContent='Welcome back, '+(data.name||'there')+'.';
+  if($('displayName'))$('displayName').value=data.name||'';
   $('lockScreen').classList.add('hidden');
   $('app').classList.remove('hidden');
   showPage('homePage');refreshAll();
@@ -396,6 +403,13 @@ function lockApp(){
 async function save(){
   if(!cryptoKey)throw new Error('Your space is locked.');
   await encryptData();
+}
+async function saveDisplayName(){
+  const name=$('displayName').value.trim();
+  if(!name){toast('Please enter your first name.');return}
+  data.name=name;
+  try{await save();$('greeting').textContent='Welcome back, '+name+'.';toast('Your name has been updated.');}
+  catch(e){toast(e.message)}
 }
 $('createButton').addEventListener('click',createSpace);
 $('unlockButton').addEventListener('click',unlockSpace);
