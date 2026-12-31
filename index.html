@@ -90,7 +90,9 @@ font:13px Arial,sans-serif;z-index:10;display:none;max-width:90%;text-align:cent
     <p class="small">A private little world, just for you.</p>
     <div id="setupArea" class="hidden">
       <h2>Create your space</h2>
-      <p class="small">Choose a password to protect your entries.</p>
+      <p class="small">Choose a name and password to protect your entries.</p>
+      <label>Your first name</label>
+      <input id="newName" type="text" autocomplete="given-name" maxlength="40" placeholder="What should we call you?">
       <label>Create password</label>
       <input id="newPassword" type="password" autocomplete="new-password">
       <label>Confirm password</label>
@@ -269,7 +271,7 @@ font:13px Arial,sans-serif;z-index:10;display:none;max-width:90%;text-align:cent
 const STORE='peekless_bella_secure_v1';
 const ITERATIONS=310000;
 let cryptoKey=null;
-let data={periods:[],journal:[],spills:[]};
+let data={name:'',periods:[],journal:[],spills:[]};
 let editingJournal=null,editingSpill=null;
 let toastTimer=null;
 
@@ -338,15 +340,17 @@ function showUnlock(){
   $('setupArea').classList.add('hidden');
 }
 async function createSpace(){
+  const name=$('newName').value.trim();
   const p=$('newPassword').value;
   const c=$('confirmPassword').value;
+  if(!name){$('lockMessage').textContent='Please enter your first name.';return}
   if(p.length<8){$('lockMessage').textContent='Please use at least 8 characters.';return}
   if(p!==c){$('lockMessage').textContent='Your passwords do not match.';return}
   if(!crypto.subtle){$('lockMessage').textContent='Secure encryption requires a secure browser connection (HTTPS).';return}
   try{
     const salt=crypto.getRandomValues(new Uint8Array(16));
     cryptoKey=await deriveKey(p,salt);
-    data={periods:[],journal:[],spills:[]};
+    data={name,periods:[],journal:[],spills:[]};
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},
       cryptoKey,new TextEncoder().encode(JSON.stringify(data)));
@@ -366,6 +370,7 @@ async function unlockSpace(){
     const result=await decryptRecord(record,password);
     cryptoKey=result.key;
     data={
+      name:typeof result.contents.name==='string'?result.contents.name:'Bella',
       periods:Array.isArray(result.contents.periods)?result.contents.periods:[],
       journal:Array.isArray(result.contents.journal)?result.contents.journal:[],
       spills:Array.isArray(result.contents.spills)?result.contents.spills:[]
@@ -377,12 +382,13 @@ async function unlockSpace(){
   }
 }
 function enterApp(){
+  $('greeting').textContent='Welcome back, '+(data.name||'Bella')+'.';
   $('lockScreen').classList.add('hidden');
   $('app').classList.remove('hidden');
   showPage('homePage');refreshAll();
 }
 function lockApp(){
-  cryptoKey=null;data={periods:[],journal:[],spills:[]};
+  cryptoKey=null;data={name:'',periods:[],journal:[],spills:[]};
   $('app').classList.add('hidden');$('lockScreen').classList.remove('hidden');
   $('lockMessage').textContent='Your space is locked.';
   $('loginPassword').value='';showUnlock();
