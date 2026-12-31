@@ -8,6 +8,7 @@ on:
       - 'app/**'
       - 'settings.gradle.kts'
       - 'build.gradle.kts'
+      - 'gradle.properties'
       - '.github/workflows/build-android-apk.yml'
 
 jobs:
