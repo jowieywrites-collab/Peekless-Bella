@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Update branch before generating icons
+        run: git pull --rebase origin main
       - name: Install SVG renderer
         run: |
           sudo apt-get update
@@ -24,6 +26,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add peekless-bella-icon-192.png peekless-bella-icon-512.png
           git diff --cached --quiet || (git commit -m "Generate PNG app icons for installation" && git push)
